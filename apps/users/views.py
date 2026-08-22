@@ -367,7 +367,18 @@ class AuthViewSet(viewsets.ViewSet):
             raw_token,
             purpose=EmailVerificationToken.Purpose.RESET_PASSWORD,
         )
-        send_verification_email(user, link, purpose=EmailVerificationToken.Purpose.RESET_PASSWORD)
+        try:
+            send_verification_email(
+                user,
+                link,
+                purpose=EmailVerificationToken.Purpose.RESET_PASSWORD,
+            )
+        except Exception:
+            logger.exception("Gagal mengirim email reset password ke %s", user.email)
+            return Response(
+                {"detail": "Email reset password gagal dikirim. Silakan coba lagi nanti."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
         return Response({"message": "Link reset password sudah dikirim ke email."})
 

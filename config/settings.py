@@ -74,7 +74,9 @@ CLOUDINARY_STORAGE = {
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
+EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
+EMAIL_TIMEOUT = config("EMAIL_TIMEOUT", default=5, cast=int)
+EMAIL_SEND_TIMEOUT = config("EMAIL_SEND_TIMEOUT", default=8, cast=int)
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = config('GMAIL_ADDRESS')
 EMAIL_HOST_PASSWORD = config('GMAIL_APP_PASSWORD')

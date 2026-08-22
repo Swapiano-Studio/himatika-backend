@@ -10,6 +10,7 @@ from django.utils.http import (
     urlsafe_base64_encode,
     urlsafe_base64_decode,
 )
+import threading
 
 SUBJECT_MAP = {
     "register": "Verifikasi Akun HIMATIKA",
@@ -109,4 +110,20 @@ def send_verification_email(user, link: str, purpose: str = "register"):
         to=[user.email],
     )
     email.attach_alternative(html_message, "text/html")
-    email.send(fail_silently=False)
+
+    result = {}
+
+    def send_email():
+        try:
+            result["sent"] = email.send(fail_silently=False)
+        except Exception as error:
+            result["error"] = error
+
+    email_thread = threading.Thread(target=send_email, daemon=True)
+    email_thread.start()
+    email_thread.join(timeout=getattr(settings, "EMAIL_SEND_TIMEOUT", 8))
+
+    if email_thread.is_alive():
+        raise TimeoutError("Pengiriman email melewati batas waktu.")
+    if "error" in result:
+        raise result["error"]
