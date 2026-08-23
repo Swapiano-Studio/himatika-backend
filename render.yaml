@@ -43,13 +43,11 @@ services:
         sync: false
       - key: RESET_PASSWORD_BASE_URL
         sync: false
-      - key: GMAIL_ADDRESS
+      - key: RESEND_API_KEY
         sync: false
-      - key: GMAIL_APP_PASSWORD
+      - key: RESEND_FROM_EMAIL
         sync: false
-      - key: EMAIL_TIMEOUT
-        value: "5"
-      - key: EMAIL_SEND_TIMEOUT
+      - key: RESEND_TIMEOUT
         value: "8"
       - key: CLOUDINARY_CLOUD_NAME
         sync: false

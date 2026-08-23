@@ -72,15 +72,13 @@ CLOUDINARY_STORAGE = {
     'API_SECRET': config('CLOUDINARY_API_SECRET'),
 }
 
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
-EMAIL_TIMEOUT = config("EMAIL_TIMEOUT", default=5, cast=int)
-EMAIL_SEND_TIMEOUT = config("EMAIL_SEND_TIMEOUT", default=8, cast=int)
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = config('GMAIL_ADDRESS')
-EMAIL_HOST_PASSWORD = config('GMAIL_APP_PASSWORD')
-DEFAULT_FROM_EMAIL = f'HIMATIKA <{config("GMAIL_ADDRESS")}>'
+RESEND_API_KEY = config("RESEND_API_KEY", default="")
+RESEND_API_URL = "https://api.resend.com/emails"
+RESEND_TIMEOUT = config("RESEND_TIMEOUT", default=8, cast=int)
+DEFAULT_FROM_EMAIL = config(
+    "RESEND_FROM_EMAIL",
+    default="HIMATIKA <onboarding@resend.dev>",
+)
 
 EMAIL_VERIFICATION_BASE_URL = config(
     'EMAIL_VERIFICATION_BASE_URL', default='http://localhost:8000/api/v1/auth/verify-email/'

@@ -74,14 +74,19 @@ pip install -r requirements.txt
 
 ```env
 SECRET_KEY=your-secret-key
-GMAIL_ADDRESS=your-email@gmail.com
-GMAIL_APP_PASSWORD=your-app-password
+RESEND_API_KEY=re_your_api_key
+RESEND_FROM_EMAIL=HIMATIKA <noreply@your-verified-domain.com>
+RESEND_TIMEOUT=8
 CLOUDINARY_CLOUD_NAME=your-cloud-name
 CLOUDINARY_API_KEY=your-cloud-api-key
 CLOUDINARY_API_SECRET=your-cloud-api-secret
 GOOGLE_SHEET_ID=your-google-sheet-id
 EMAIL_VERIFICATION_BASE_URL=http://localhost:8000/api/auth/verify-email/
 ```
+
+Email verifikasi dan reset password dikirim melalui Resend API. Buat API key di
+Resend, verifikasi domain pengirim, lalu masukkan `RESEND_API_KEY` dan alamat
+pengirim dari domain yang sudah diverifikasi ke environment production.
 
 > Jika Anda menggunakan production environment, pastikan nilai variabel di atas disimpan aman dan tidak di-commit ke repository.
 

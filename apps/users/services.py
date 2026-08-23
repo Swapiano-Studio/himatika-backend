@@ -3,14 +3,13 @@ Service pengiriman email verifikasi (link), dan helper generate link-nya.
 """
 
 from django.conf import settings
-from django.core.mail import EmailMultiAlternatives
 from html import escape
+import requests
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import (
     urlsafe_base64_encode,
     urlsafe_base64_decode,
 )
-import threading
 
 SUBJECT_MAP = {
     "register": "Verifikasi Akun HIMATIKA",
@@ -103,27 +102,22 @@ def send_verification_email(user, link: str, purpose: str = "register"):
 </html>
 """
 
-    email = EmailMultiAlternatives(
-        subject=subject,
-        body=message,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[user.email],
+    if not settings.RESEND_API_KEY:
+        raise RuntimeError("RESEND_API_KEY belum dikonfigurasi.")
+
+    response = requests.post(
+        settings.RESEND_API_URL,
+        headers={
+            "Authorization": f"Bearer {settings.RESEND_API_KEY}",
+            "Content-Type": "application/json",
+        },
+        json={
+            "from": settings.DEFAULT_FROM_EMAIL,
+            "to": [user.email],
+            "subject": subject,
+            "text": message,
+            "html": html_message,
+        },
+        timeout=settings.RESEND_TIMEOUT,
     )
-    email.attach_alternative(html_message, "text/html")
-
-    result = {}
-
-    def send_email():
-        try:
-            result["sent"] = email.send(fail_silently=False)
-        except Exception as error:
-            result["error"] = error
-
-    email_thread = threading.Thread(target=send_email, daemon=True)
-    email_thread.start()
-    email_thread.join(timeout=getattr(settings, "EMAIL_SEND_TIMEOUT", 8))
-
-    if email_thread.is_alive():
-        raise TimeoutError("Pengiriman email melewati batas waktu.")
-    if "error" in result:
-        raise result["error"]
+    response.raise_for_status()

@@ -3,7 +3,6 @@ from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django.test import override_settings
-from django.core import mail
 from django.utils import timezone
 from datetime import timedelta
 from unittest.mock import patch
@@ -161,17 +160,22 @@ class AuthEndpointsTests(APITestCase):
             "http://localhost:5173/reset-password?uid=MQ&token=raw-token&purpose=reset_password",
         )
 
-    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
-    def test_verification_email_contains_html_cta(self):
+    @override_settings(
+        RESEND_API_KEY="re_test_key",
+        DEFAULT_FROM_EMAIL="HIMATIKA <noreply@example.com>",
+    )
+    @patch("apps.users.services.requests.post")
+    def test_verification_email_contains_html_cta(self, requests_post):
         link = "http://localhost:5173/verify-email?uid=MQ&token=raw-token&purpose=register"
 
         send_verification_email(self.user, link)
 
-        self.assertEqual(len(mail.outbox), 1)
-        email = mail.outbox[0]
-        self.assertEqual(email.alternatives[0][1], "text/html")
-        self.assertIn('>VERIFIKASI</a>', email.alternatives[0][0])
-        self.assertIn(link, email.body)
+        request = requests_post.call_args
+        payload = request.kwargs["json"]
+        self.assertEqual(payload["to"], [self.user.email])
+        self.assertEqual(payload["from"], "HIMATIKA <noreply@example.com>")
+        self.assertIn('>VERIFIKASI</a>', payload["html"])
+        self.assertIn(link, payload["text"])
 
     @patch(
         "apps.users.views.send_verification_email",
